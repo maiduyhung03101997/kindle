@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thư viện sách – PDF & EPUB kiểu Kindle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f6f2ea;--pn:#fffdf8;--tx:#262320;--mu:#7d756a;--ac:#d9780a;--ln:#ddd5c6;--hl:#ffe27a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16141a;--pn:#211e27;--tx:#e8e3d8;--mu:#9a9486;--ln:#38333f;--hl:#8a6d10}}
+:root[data-theme="dark"]{--bg:#16141a;--pn:#211e27;--tx:#e8e3d8;--mu:#9a9486;--ln:#38333f;--hl:#8a6d10}
+:root[data-theme="sepia"]{--bg:#efe3c8;--pn:#f6ecd3;--tx:#4a3a25;--mu:#8a7656;--ln:#d9c9a3;--hl:#f2c94c}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.mu{color:var(--mu)}
+#lib{height:100%;overflow:auto;padding:18px}
+#lib h1{font:600 26px Literata,Georgia,serif;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px}
+.bk{position:relative;text-align:left;background:none;border:0;padding:0}
+.bk img,.bk .nc{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.3);background:var(--pn);display:flex;align-items:center;justify-content:center;font-size:40px}
+.bk b{display:block;margin-top:8px;font:600 13px/1.3 Literata,Georgia,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk small{color:var(--mu)}
+.pb{height:3px;background:var(--ln);margin-top:4px;border-radius:2px}.pb i{display:block;height:100%;background:var(--ac)}
+.rm{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:26px;height:26px}
+#empty{text-align:center;padding:60px 10px;border:2px dashed var(--ln);border-radius:12px}
+#rd{position:relative;height:100%;overflow:hidden}
+#stage{height:100%;overflow:auto;padding:60px 12px;text-align:center;-webkit-overflow-scrolling:touch}
+#cv{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.3);max-width:none}
+:root[data-theme="dark"] #cv{filter:invert(.92) hue-rotate(180deg)}
+:root[data-theme="sepia"] #cv{filter:sepia(.45) contrast(.95)}
+#tx{max-width:680px;margin:0 auto;text-align:left;line-height:1.7;hyphens:auto}
+#tx p{margin:0 0 .9em;text-indent:1.4em}
+#tx img,#tx svg{max-width:100%;height:auto;display:block;margin:.8em auto}#tx h1,#tx h2,#tx h3,#tx h4{line-height:1.3;text-indent:0;margin:1.2em 0 .6em}#tx a{color:var(--ac)}#tx blockquote{margin:1em 1.5em;color:var(--mu)}#tx li{margin:.3em 0}#tx table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}#tx td,#tx th{border:1px solid var(--ln);padding:4px}
+#st.ep #sm,#st.ep #lz{display:none}
+mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
+.bar{position:absolute;left:0;right:0;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--pn);border:solid var(--ln);z-index:5;transition:opacity .2s}
+#tb{top:0;border-width:0 0 1px}#bt{bottom:0;border-width:1px 0 0}
+.hide .bar{opacity:0;pointer-events:none}
+.ib{background:none;border:0;font-size:19px;padding:6px 9px;border-radius:6px}
+.ib:hover{background:var(--ln)}
+#ti{flex:1;font:600 14px Literata,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#rg{flex:1;accent-color:var(--ac)}#pi{font-size:12px;color:var(--mu);min-width:120px;text-align:right}
+.pop{position:absolute;z-index:8;background:var(--pn);border:1px solid var(--ln);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#st{top:56px;right:10px;width:min(320px,94vw);padding:14px;display:grid;gap:12px}
+#st label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:none;border:0;padding:8px}
+.seg button.on{background:var(--ac);color:#fff}
+#dr{top:0;right:0;bottom:0;width:min(380px,94vw);display:flex;flex-direction:column;border-radius:0;z-index:9}
+.tabs{display:flex;border-bottom:1px solid var(--ln)}
+.tabs button{flex:1;background:none;border:0;padding:12px 4px;font-size:13px;color:var(--mu)}
+.tabs button.on{color:var(--ac);box-shadow:inset 0 -2px var(--ac);font-weight:600}
+#dc{flex:1;overflow:auto;padding:6px 10px}
+.it{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid var(--ln)}
+.it>button:first-child{flex:1;text-align:left;background:none;border:0;padding:10px 4px}
+.it .x{background:none;border:0;color:var(--mu);padding:10px}
+#sel{z-index:7;display:flex;padding:4px}
+#sel button{background:none;border:0;padding:8px 10px;font-weight:600}
+#q{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);margin:8px 0}
+@media (prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
+</head>
+<body>
+<section id="lib">
+ <div class="top"><h1>📚 Thư viện của tôi</h1><div><button class="btn" id="add">+ Thêm sách (PDF, EPUB)</button><input type="file" id="fi" accept=".pdf,.epub,application/pdf,application/epub+zip" multiple hidden></div></div>
+ <div class="shelf" id="shelf"></div>
+ <div id="empty" class="mu">Chưa có sách nào.<br>Bấm “Thêm sách” hoặc kéo thả file PDF / EPUB vào đây.<br><small>Sách chỉ lưu trong trình duyệt của bạn, không tải lên đâu cả.</small></div>
+</section>
+
+<section id="rd" hidden>
+ <div class="bar" id="tb">
+  <button class="ib" id="bk" aria-label="Về thư viện">←</button>
+  <div id="ti"></div>
+  <button class="ib" id="bSe" aria-label="Tìm kiếm">🔍</button>
+  <button class="ib" id="bDr" aria-label="Mục lục và ghi chú">☰</button>
+  <button class="ib" id="bAa" aria-label="Cài đặt hiển thị"><b style="font-family:Literata,Georgia,serif">Aa</b></button>
+  <button class="ib" id="bMk" aria-label="Đánh dấu trang">🏷️</button>
+ </div>
+ <div id="stage"><canvas id="cv"></canvas><article id="tx" hidden></article></div>
+ <div class="bar" id="bt"><input type="range" id="rg" min="1" max="1" value="1" aria-label="Chuyển trang"><span id="pi"></span></div>
+ <div class="pop" id="sel" hidden><button id="sHl">🖍 Tô sáng</button><button id="sNt">✎ Ghi chú</button></div>
+ <div class="pop" id="st" hidden>
+  <div class="seg" data-k="theme"><button data-v="light">Sáng</button><button data-v="sepia">Sepia</button><button data-v="dark">Tối</button></div>
+  <div class="seg" id="sm" data-k="mode"><button data-v="pdf">Trang gốc</button><button data-v="text">Chế độ văn bản</button></div>
+  <label>Cỡ chữ (chế độ văn bản)<input type="range" id="r-size" min="14" max="34"></label>
+  <label id="lz">Phóng to (trang gốc)<input type="range" id="r-zoom" min="60" max="220"></label>
+  <label>Độ sáng<input type="range" id="r-br" min="40" max="100"></label>
+  <div class="seg" data-k="font"><button data-v="serif">Chữ có chân</button><button data-v="sans">Không chân</button></div>
+ </div>
+ <aside class="pop" id="dr" hidden>
+  <div class="tabs" id="tabs"><button data-t="toc">Mục lục</button><button data-t="bm">Dấu trang</button><button data-t="nt">Ghi chú</button><button data-t="se">Tìm kiếm</button></div>
+  <div id="dc"></div>
+ </aside>
+</section>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var pref={theme:'',mode:'pdf',size:21,font:'serif',zoom:100,br:100};
+try{Object.assign(pref,JSON.parse(localStorage.getItem('kp')||'{}'))}catch(e){}
+var DB=null,books=[],cur=null,doc=null,page=1,N=1,texts={},toc=[],task=null,rt=0,tab='toc',sv=0,pend=0,pendFrag='',frac=0,lastCh=null;
+
+/* ---------- lưu trữ ---------- */
+function openDB(){return new Promise(function(ok){try{var q=indexedDB.open('kreader',1);q.onupgradeneeded=function(){q.result.createObjectStore('b',{keyPath:'id'})};q.onsuccess=function(){DB=q.result;ok()};q.onerror=function(){ok()}}catch(e){ok()}})}
+function dbAll(){return new Promise(function(ok){if(!DB)return ok([]);try{var r=DB.transaction('b').objectStore('b').getAll();r.onsuccess=function(){ok(r.result)};r.onerror=function(){ok([])}}catch(e){ok([])}})}
+function put(b){try{if(DB)DB.transaction('b','readwrite').objectStore('b').put(b)}catch(e){}}
+function del(id){try{if(DB)DB.transaction('b','readwrite').objectStore('b').delete(id)}catch(e){}}
+function sp(){try{localStorage.setItem('kp',JSON.stringify(pref))}catch(e){}}
+
+/* ---------- thư viện ---------- */
+function shelf(){
+ books.sort(function(a,b){return(b.t||0)-(a.t||0)});
+ $('empty').hidden=books.length>0;
+ $('shelf').innerHTML=books.map(function(b){
+  var pc=Math.round(b.page/b.n*100);
+  return '<div class="bk"><button class="bk" data-o="'+b.id+'" style="width:100%">'+(b.cover?'<img alt="" src="'+b.cover+'">':'<div class="nc">📕</div>')+'<b>'+esc(b.name)+'</b><div class="pb"><i style="width:'+pc+'%"></i></div><small>'+(b.page>1?pc+'% · tr.'+b.page+'/'+b.n:'Mới · '+b.n+(b.type==='epub'?' chương':' trang'))+'</small></button><button class="rm" data-d="'+b.id+'" aria-label="Xóa sách">✕</button></div>'}).join('')}
+$('shelf').onclick=function(e){var o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');
+ if(d){var b=books.filter(function(x){return x.id===d.dataset.d})[0];if(b&&confirm('Xóa “'+b.name+'” khỏi thư viện?')){books=books.filter(function(x){return x!==b});del(b.id);shelf()}}
+ else if(o)openBook(books.filter(function(x){return x.id===o.dataset.o})[0])};
+$('add').onclick=function(){$('fi').click()};
+$('fi').onchange=function(){addFiles(this.files);this.value=''};
+addEventListener('dragover',function(e){e.preventDefault()});
+addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+async function addFiles(fs){
+ for(var f of fs){
+  var ie=/\.epub$/i.test(f.name)||f.type==='application/epub+zip';
+  if(!ie&&!/pdf$/i.test(f.type||f.name))continue;
+  if(ie){try{var eb=await epubMeta(f);books.push(eb);put(eb);shelf()}catch(e){alert('Không mở được EPUB: '+f.name)}continue}
+  try{var buf=await f.arrayBuffer(),d=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,p=await d.getPage(1),v=p.getViewport({scale:1}),sc=260/v.width,vp=p.getViewport({scale:sc}),c=document.createElement('canvas');
+   c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+   var b={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:f.name.replace(/\.pdf$/i,''),blob:f,page:1,n:d.numPages,bm:[],hl:[],cover:c.toDataURL('image/jpeg',.7),t:Date.now()};
+   books.push(b);put(b);shelf()}catch(e){alert('Không mở được file: '+f.name)}}}
+
+/* ---------- đọc ---------- */
+async function openBook(b){
+ cur=b;b.t=Date.now();texts={};toc=[];lastCh=null;
+ try{doc=b.type==='epub'?await epubLoad(b):await pdfjsLib.getDocument({data:new Uint8Array(await b.blob.arrayBuffer())}).promise}catch(e){return alert('Không mở được sách này.')}
+ N=b.type==='epub'?doc.spine.length:doc.numPages;pend=b.sc||0;$('st').classList.toggle('ep',b.type==='epub');$('rg').max=N;$('ti').textContent=b.name;
+ $('lib').hidden=true;$('rd').hidden=false;$('rd').classList.remove('hide');closeAll();
+ go(b.page||1,1);if(b.type==='epub')toc=doc.toc;else loadToc()}
+function closeBook(){put(cur);doc=null;lastCh=null;cur=null;$('rd').hidden=true;$('lib').hidden=false;shelf()}
+$('bk').onclick=closeBook;
+function go(p,k){p=Math.max(1,Math.min(N,p));page=p;cur.page=p;if(!k)pend=0;render();clearTimeout(sv);sv=setTimeout(function(){put(cur)},600)}
+function ui(){$('rg').value=page;$('pi').textContent=unit()+' '+page+' / '+N+' · '+pct()+'%';$('bMk').style.opacity=cur.bm.indexOf(page)>-1?1:.45;$('bMk').textContent=cur.bm.indexOf(page)>-1?'🔖':'🏷️'}
+async function render(){
+ var my=++rt;if(!doc)return;if(cur.type==='epub'){frac=pend;ui();return renderEpub(my)}ui();
+ if(task){try{task.cancel()}catch(e){}task=null}
+ if(pref.mode==='text'){
+  $('cv').hidden=true;$('tx').hidden=false;
+  var ps=await ptext(page);if(my!==rt)return;
+  var hs=cur.hl.filter(function(h){return h.p===page});
+  $('tx').innerHTML=ps.length?ps.map(function(p){return para(p,hs)}).join(''):'<p class="mu">Trang này không có văn bản (có thể là bản quét). Hãy chuyển sang “Trang gốc” trong menu Aa.</p>';
+ }else{
+  $('tx').hidden=true;$('cv').hidden=false;
+  var pg=await doc.getPage(page);if(my!==rt)return;
+  var v1=pg.getViewport({scale:1}),sc=Math.max(.2,($('stage').clientWidth-24)/v1.width*pref.zoom/100),d=window.devicePixelRatio||1,vp=pg.getViewport({scale:sc*d}),c=$('cv');
+  c.width=vp.width;c.height=vp.height;c.style.width=vp.width/d+'px';c.style.height=vp.height/d+'px';
+  task=pg.render({canvasContext:c.getContext('2d'),viewport:vp});try{await task.promise}catch(e){}}
+ if(my===rt)$('stage').scrollTop=0}
+async function ptext(p){
+ if(texts[p])return texts[p];if(cur.type==='epub')return texts[p]=[(await epubChapter(p,1)).text];
+ var pg=await doc.getPage(p),tc=await pg.getTextContent(),ps=[],para_='',lastY=null,lastH=10;
+ tc.items.forEach(function(it){
+  if(!it.str&&!it.hasEOL)return;var y=it.transform[5],h=it.height||10;
+  if(lastY!==null&&Math.abs(y-lastY)>h*.5){
+   if(Math.abs(y-lastY)>lastH*1.8){ps.push(para_);para_=''}
+   else if(/\S-$/.test(para_))para_=para_.slice(0,-1);
+   else if(para_)para_+=' '}
+  para_+=it.str;lastY=y;lastH=h});
+ ps.push(para_);
+ return texts[p]=ps.map(function(s){return s.replace(/\s+/g,' ').trim()}).filter(Boolean)}
+function para(p,hs){
+ var r=[];hs.forEach(function(h){var i=p.indexOf(h.t);if(i>=0)r.push([i,i+h.t.length,h])});
+ r.sort(function(a,b){return a[0]-b[0]});var o='',c=0;
+ r.forEach(function(x){if(x[0]<c)return;o+=esc(p.slice(c,x[0]))+'<mark title="'+esc(x[2].n||'')+'">'+esc(p.slice(x[0],x[1]))+(x[2].n?'<sup>✎</sup>':'')+'</mark>';c=x[1]});
+ return '<p>'+o+esc(p.slice(c))+'</p>'}
+
+/* ---------- EPUB ---------- */
+var MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp'};
+function unit(){return cur&&cur.type==='epub'?'Chương':'Trang'}
+function pct(){return Math.min(100,Math.round((cur.type==='epub'?(page-1+frac)/N:page/N)*100))}
+function res(b,r){try{return decodeURIComponent(new URL(r,'http://x/'+b).pathname.slice(1))}catch(e){return r}}
+async function epubLoad(b){
+ var zip=await JSZip.loadAsync(b.blob),rd=async function(p){var f=zip.file(p);return f?await f.async('string'):''},xml=function(s){return new DOMParser().parseFromString(s,'application/xml')};
+ var cx=xml(await rd('META-INF/container.xml')),rf=cx.getElementsByTagNameNS('*','rootfile')[0],op=rf.getAttribute('full-path'),opf=xml(await rd(op)),base=op.indexOf('/')>-1?op.slice(0,op.lastIndexOf('/')+1):'',man={};
+ [].forEach.call(opf.getElementsByTagNameNS('*','item'),function(i){man[i.getAttribute('id')]={path:res(base,i.getAttribute('href')),pr:i.getAttribute('properties')||''}});
+ var spine=[];[].forEach.call(opf.getElementsByTagNameNS('*','itemref'),function(r){var m=man[r.getAttribute('idref')];if(m)spine.push({path:m.path})});
+ if(!spine.length)throw 0;
+ var ti=opf.getElementsByTagNameNS('*','title')[0],cover=null,cm=[].filter.call(opf.getElementsByTagNameNS('*','meta'),function(m){return m.getAttribute('name')==='cover'})[0];
+ if(cm&&man[cm.getAttribute('content')])cover=man[cm.getAttribute('content')].path;
+ for(var k in man)if(/cover-image/.test(man[k].pr))cover=man[k].path;
+ var toc=[],idx=function(h,tb){var q=res(tb,h.split('#')[0]);return spine.findIndex(function(s){return s.path===q})+1||null},nv=null;
+ for(var k2 in man)if(/\bnav\b/.test(man[k2].pr))nv=man[k2].path;
+ try{
+  if(nv){var nd=xml(await rd(nv)),ns=nd.getElementsByTagNameNS('*','nav'),nn=ns[0];
+   [].forEach.call(ns,function(n){if((n.getAttributeNS('http://www.idpf.org/2007/ops','type')||'')==='toc')nn=n});
+   [].forEach.call(nn.getElementsByTagNameNS('*','a'),function(a){var d=0,n=a;while(n&&n!==nn){if(n.localName==='ol')d++;n=n.parentNode}toc.push({t:a.textContent.replace(/\s+/g,' ').trim(),p:idx(a.getAttribute('href')||'',nv),l:Math.max(0,d-1)})})
+  }else{var sp=opf.getElementsByTagNameNS('*','spine')[0],nc=man[sp&&sp.getAttribute('toc')];
+   if(nc){var cd=xml(await rd(nc.path));[].forEach.call(cd.getElementsByTagNameNS('*','navPoint'),function(np){var d=0,n=np.parentNode;while(n){if(n.localName==='navPoint')d++;n=n.parentNode}var lb=np.getElementsByTagNameNS('*','text')[0],ct=np.getElementsByTagNameNS('*','content')[0];toc.push({t:lb?lb.textContent.trim():'',p:ct?idx(ct.getAttribute('src')||'',nc.path):null,l:d})})}}
+ }catch(e){}
+ return{epub:true,zip:zip,spine:spine,toc:toc,title:ti?ti.textContent.trim():'',cover:cover}}
+async function epubMeta(f){
+ var E=await epubLoad({blob:f}),cover=null;
+ try{if(E.cover){var bm=await createImageBitmap(await E.zip.file(E.cover).async('blob')),c=document.createElement('canvas');c.width=260;c.height=Math.round(bm.height*260/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);cover=c.toDataURL('image/jpeg',.7)}}catch(e){}
+ return{id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:E.title||f.name.replace(/\.epub$/i,''),blob:f,type:'epub',page:1,n:E.spine.length,bm:[],hl:[],cover:cover,t:Date.now(),sc:0}}
+async function epubChapter(p,noimg){
+ var E=doc,it=E.spine[p-1],raw=await E.zip.file(it.path).async('string'),dp=new DOMParser(),d=dp.parseFromString(raw,'application/xhtml+xml');
+ if(d.getElementsByTagName('parsererror').length)d=dp.parseFromString(raw,'text/html');
+ var body=d.body||d.documentElement,im=[];
+ body.querySelectorAll('script,style,link,iframe,object,embed,form,audio,video,meta,title').forEach(function(n){n.remove()});
+ body.querySelectorAll('*').forEach(function(n){
+  [].slice.call(n.attributes).forEach(function(a){var k=a.name.toLowerCase();if(k.indexOf('on')===0||k==='style'||k==='class')n.removeAttribute(a.name)});
+  var ln=n.localName;
+  if(ln==='a'){var h=n.getAttribute('href')||'';
+   if(/^javascript:/i.test(h))n.removeAttribute('href');
+   else if(h&&!/^[a-z]+:/i.test(h)){var pt=h.split('#')[0],q=pt?res(it.path,pt):it.path,si=E.spine.findIndex(function(s){return s.path===q});if(si>-1){n.dataset.ei=si;n.dataset.ef=h.split('#')[1]||''}n.setAttribute('href','#')}
+   else if(h){n.setAttribute('target','_blank');n.setAttribute('rel','noopener')}}
+  if(ln==='img'||ln==='image')im.push(n)});
+ for(var n of im){
+  if(noimg){n.remove();continue}
+  var s=n.getAttribute('src')||n.getAttribute('xlink:href')||n.getAttribute('href')||'';
+  if(/^data:/.test(s))continue;
+  var f=s&&E.zip.file(res(it.path,s.split('#')[0]));
+  if(f){var ext=f.name.split('.').pop().toLowerCase(),uri='data:'+(MIME[ext]||'image/'+ext)+';base64,'+await f.async('base64');
+   if(n.localName==='img'){n.setAttribute('src',uri);n.removeAttribute('srcset');n.removeAttribute('width');n.removeAttribute('height')}else{n.setAttribute('href',uri);n.removeAttribute('xlink:href')}}
+  else n.remove()}
+ return{node:body,text:body.textContent.replace(/\s+/g,' ').trim()}}
+function wrapHl(root,h){
+ var re=new RegExp(h.t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+')),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+ while(n=w.nextNode()){var m=re.exec(n.nodeValue);if(!m)continue;
+  var r=document.createRange(),mk=document.createElement('mark');r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);
+  if(h.n)mk.title=h.n;r.surroundContents(mk);if(h.n){var u=document.createElement('sup');u.textContent='✎';mk.appendChild(u)}return}}
+async function renderEpub(my){
+ $('cv').hidden=true;var t=$('tx');t.hidden=false;var c;
+ try{if(lastCh&&lastCh.p===page)c=lastCh.r;else{c=await epubChapter(page);if(my!==rt)return;lastCh={p:page,r:c}}}catch(e){c=null}
+ if(my!==rt)return;
+ t.textContent='';
+ if(!c){t.innerHTML='<p class="mu">Không đọc được chương này.</p>';return}
+ [].slice.call(c.node.childNodes).forEach(function(n){t.appendChild(document.importNode(n,true))});
+ cur.hl.filter(function(h){return h.p===page}).forEach(function(h){try{wrapHl(t,h)}catch(e){}});
+ var s=$('stage'),el=null;
+ if(pendFrag){try{el=t.querySelector('[id="'+CSS.escape(pendFrag)+'"]')}catch(e){}pendFrag=''}
+ if(el)el.scrollIntoView();else s.scrollTop=pend*Math.max(0,s.scrollHeight-s.clientHeight);
+ frac=el?0:pend;pend=0;ui()}
+function epLink(e,a){if(a.dataset.ei!==undefined){e.preventDefault();pendFrag=a.dataset.ef||'';go(+a.dataset.ei+1)}else if(a.getAttribute('href')==='#')e.preventDefault()}
+var sct;$('stage').addEventListener('scroll',function(){if(!doc||cur.type!=='epub')return;var s=$('stage');frac=s.scrollTop/Math.max(1,s.scrollHeight-s.clientHeight);cur.sc=frac;$('pi').textContent=unit()+' '+page+' / '+N+' · '+pct()+'%';clearTimeout(sct);sct=setTimeout(function(){put(cur)},800)});
+
+/* ---------- lật trang ---------- */
+function flip(d){var s=$('stage');
+ if(d>0&&s.scrollTop+s.clientHeight<s.scrollHeight-8)s.scrollBy({top:s.clientHeight*.85});
+ else if(d<0&&s.scrollTop>8)s.scrollBy({top:-s.clientHeight*.85});
+ else go(page+d)}
+$('stage').onclick=function(e){
+ var an=e.target.closest&&e.target.closest('a');if(an){epLink(e,an);return}if(String(getSelection()))return;
+ var x=e.clientX/innerWidth;if(x<.28)flip(-1);else if(x>.72)flip(1);else{$('rd').classList.toggle('hide');closeAll()}};
+addEventListener('keydown',function(e){if(!doc||/INPUT/.test(e.target.tagName)&&e.target.type!=='range')return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();flip(1)}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();flip(-1)}
+ else if(e.key==='Escape'){if(!$('dr').hidden||!$('st').hidden)closeAll();else closeBook()}});
+var tx0=0,ty0=0;
+$('stage').addEventListener('touchstart',function(e){tx0=e.touches[0].clientX;ty0=e.touches[0].clientY},{passive:true});
+$('stage').addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;if(Math.abs(dx)>70&&Math.abs(dy)<40&&!String(getSelection()))go(page+(dx<0?1:-1))});
+$('rg').oninput=function(){$('pi').textContent=unit()+' '+this.value+' / '+N};
+$('rg').onchange=function(){go(+this.value)};
+var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(doc&&pref.mode==='pdf')render()},250)});
+
+/* ---------- cài đặt hiển thị ---------- */
+function eff(){return pref.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}
+function applyPref(){
+ document.documentElement.dataset.theme=eff();
+ var s=$('tx').style;s.fontSize=pref.size+'px';s.fontFamily=pref.font==='serif'?'Literata,Georgia,serif':'system-ui,sans-serif';
+ $('stage').style.filter=pref.br<100?'brightness('+pref.br/100+')':'';
+ $('r-size').value=pref.size;$('r-zoom').value=pref.zoom;$('r-br').value=pref.br;
+ document.querySelectorAll('.seg').forEach(function(sg){var k=sg.dataset.k;sg.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',(k==='theme'?eff():pref[k])===b.dataset.v)})});sp()}
+document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){var k=b.parentNode.dataset.k;pref[k]=b.dataset.v;applyPref();if(k==='mode'||k==='font')render()}});
+[['r-size','size'],['r-zoom','zoom'],['r-br','br']].forEach(function(a){$(a[0]).oninput=function(){pref[a[1]]=+this.value;applyPref();if(a[1]==='zoom'&&pref.mode==='pdf'){clearTimeout(rz);rz=setTimeout(render,150)}}});
+function closeAll(){$('st').hidden=true;$('dr').hidden=true;$('sel').hidden=true}
+$('bAa').onclick=function(){var h=$('st').hidden;closeAll();$('st').hidden=!h};
+$('bMk').onclick=function(){var i=cur.bm.indexOf(page);if(i>-1)cur.bm.splice(i,1);else cur.bm.push(page);cur.bm.sort(function(a,b){return a-b});put(cur);ui();if(!$('dr').hidden)drawer()};
+
+/* ---------- mục lục / dấu trang / ghi chú / tìm kiếm ---------- */
+async function loadToc(){
+ var d=doc;try{var out=await d.getOutline();toc=[];
+  async function walk(a,l){for(var it of a){var pg=null;try{var ds=typeof it.dest==='string'?await d.getDestination(it.dest):it.dest;if(ds)pg=await d.getPageIndex(ds[0])+1}catch(e){}toc.push({t:it.title,p:pg,l:l});if(it.items&&it.items.length)await walk(it.items,l+1)}}
+  if(out)await walk(out,0)}catch(e){}}
+function openDr(t){tab=t;$('st').hidden=true;$('dr').hidden=false;drawer()}
+$('bDr').onclick=function(){if($('dr').hidden)openDr(tab);else closeAll()};
+$('bSe').onclick=function(){if($('dr').hidden||tab!=='se')openDr('se');else closeAll()};
+$('tabs').onclick=function(e){var b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;drawer()}};
+var sres=[],sq='';
+function drawer(){
+ document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===tab)});
+ var h='';
+ if(tab==='toc')h=toc.length?toc.map(function(t){return '<div class="it"><button data-p="'+(t.p||'')+'" style="padding-left:'+(4+t.l*16)+'px">'+esc(t.t)+(t.p?' <span class="mu">· '+t.p+'</span>':'')+'</button></div>'}).join(''):'<p class="mu">Sách này không có mục lục. Hãy dùng thanh trượt ở dưới để chuyển trang.</p>';
+ else if(tab==='bm')h=cur.bm.length?cur.bm.map(function(p){return '<div class="it"><button data-p="'+p+'">🔖 '+unit()+' '+p+'</button><button class="x" data-b="'+p+'" aria-label="Xóa">✕</button></div>'}).join(''):'<p class="mu">Chưa có dấu trang. Bấm 🏷️ trên thanh công cụ để đánh dấu trang hiện tại.</p>';
+ else if(tab==='nt')h=cur.hl.length?cur.hl.map(function(x,i){return '<div class="it"><button data-p="'+x.p+'"><mark>'+esc(x.t.slice(0,160))+'</mark>'+(x.n?'<br>✎ '+esc(x.n):'')+'<br><small class="mu">'+unit()+' '+x.p+'</small></button><button class="x" data-h="'+i+'" aria-label="Xóa">✕</button></div>'}).join(''):'<p class="mu">Chưa có chú thích. Chuyển sang “Chế độ văn bản” (menu Aa), bôi đen một đoạn rồi chọn Tô sáng hoặc Ghi chú.</p>';
+ else h='<input id="q" type="search" placeholder="Tìm trong sách rồi nhấn Enter" value="'+esc(sq)+'"><div id="sr">'+sres.map(function(r){return '<div class="it"><button data-p="'+r.p+'">'+esc(r.s)+'<br><small class="mu">'+unit()+' '+r.p+'</small></button></div>'}).join('')+'</div>';
+ $('dc').innerHTML=h;
+ if(tab==='se'){$('q').onkeydown=function(e){if(e.key==='Enter')search(this.value)};if(!sres.length)$('q').focus()}}
+$('dc').onclick=function(e){
+ var p=e.target.closest('[data-p]'),b=e.target.closest('[data-b]'),h=e.target.closest('[data-h]');
+ if(b){cur.bm=cur.bm.filter(function(x){return x!==+b.dataset.b});put(cur);ui();drawer()}
+ else if(h){cur.hl.splice(+h.dataset.h,1);put(cur);drawer();render()}
+ else if(p&&p.dataset.p){go(+p.dataset.p);if(innerWidth<700)closeAll()}};
+async function search(q){
+ q=q.trim();sq=q;sres=[];if(!q)return drawer();var lq=q.toLowerCase(),sr=$('sr'),d=doc;
+ for(var p=1;p<=N&&sres.length<120;p++){
+  if(doc!==d)return;sr.innerHTML='<p class="mu">Đang tìm… '+p+'/'+N+'</p>';
+  var t=(await ptext(p)).join(' '),l=t.toLowerCase(),i=l.indexOf(lq);
+  while(i>-1&&sres.length<120){sres.push({p:p,s:(i>40?'…':'')+t.slice(Math.max(0,i-40),i+lq.length+60)});i=l.indexOf(lq,i+lq.length+60)}}
+ if(!sres.length)sr.innerHTML='<p class="mu">Không tìm thấy “'+esc(q)+'”. (Bản quét không có văn bản để tìm.)</p>';else drawer()}
+
+/* ---------- tô sáng & ghi chú ---------- */
+var selT='';
+function onSel(){
+ if((pref.mode!=='text'&&cur.type!=='epub')||$('tx').hidden)return;
+ var s=getSelection(),t=String(s).replace(/\s+/g,' ').trim();
+ if(t.length>1&&s.rangeCount&&$('tx').contains(s.anchorNode)){selT=t;var r=s.getRangeAt(0).getBoundingClientRect(),el=$('sel');el.hidden=false;
+  el.style.left=Math.max(8,Math.min(innerWidth-190,r.left+r.width/2-90))+'px';el.style.top=Math.max(60,r.top-48)+'px'}
+ else $('sel').hidden=true}
+$('tx').addEventListener('mouseup',function(){setTimeout(onSel,10)});
+$('tx').addEventListener('touchend',function(){setTimeout(onSel,300)});
+$('sel').onmousedown=function(e){e.preventDefault()};
+function addHl(n){if(!selT)return;cur.hl.push({p:page,t:selT,n:n||''});put(cur);getSelection().removeAllRanges();$('sel').hidden=true;render();if(!$('dr').hidden)drawer()}
+$('sHl').onclick=function(){addHl()};
+$('sNt').onclick=function(){var n=prompt('Ghi chú của bạn:');if(n!==null)addHl(n)};
+
+/* ---------- khởi động ---------- */
+applyPref();
+openDB().then(dbAll).then(function(a){books=a;shelf()});
+</script>
+</body>
+</html>
